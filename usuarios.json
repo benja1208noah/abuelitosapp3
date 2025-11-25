@@ -1,0 +1,25 @@
+{
+  "nombre": "Marísol andrea",
+  "telefono": "1123456789",
+  "contacto_emergencia": {
+    "nombre": "sebastian andrada",
+    "telefono": "1156784321"
+  },
+  "ajustes": {
+    "tamano_letra": 20,
+    "alto_contraste": false,
+    "notificaciones": true,
+    "volumen_asistente": 60,
+    "asistente_activado": true
+  },
+  "recordatorios": [
+    {
+      "titulo": "Tomar medicación",
+      "hora": "08:00"
+    },
+    {
+      "titulo": "Llamar al doctor",
+      "hora": "16:00"
+    }
+  ]
+}

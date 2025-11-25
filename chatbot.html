@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Chatbot - Ayuda</title>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <style>
+    /* ===== Reset & layout ===== */
+    :root{
+      --accent:#E09F3E;
+      --bg:#FFF8E6;
+      --bot:#ffffff;
+      --user:#007bff;
+      --text:#333;
+      --muted:#6b563f;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: 'Nunito', system-ui, sans-serif;
+      background:var(--bg);
+      display:flex;
+      flex-direction:column;
+      height:100vh;
+      color:var(--text);
+    }
+
+    /* ===== Header (compact, opciona) ===== */
+    .header-chat{
+      background: linear-gradient(90deg,#F7EED6,#F4D9A6);
+      padding:12px 16px;
+      display:flex;
+      align-items:center;
+      gap:12px;
+      border-bottom:2px solid #e0c39a;
+    }
+    .header-chat h2{margin:0;font-size:20px;color:#8B4513}
+    .header-chat p{margin:0;font-size:13px;color:var(--muted)}
+
+    /* ===== Chat area ===== */
+    .chat-wrap{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  padding:14px;
+  padding-bottom:50px; /* 👍 evita que el chat quede detrás del menú */
+  flex:1;
+  overflow:hidden;
+}
+
+    .chat-box{
+      flex:1;
+      background:transparent;
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      overflow-y:auto;
+      padding-right:8px;
+    }
+
+    .mensaje{
+      max-width:78%;
+      padding:12px 14px;
+      border-radius:16px;
+      font-size:17px;
+      line-height:1.3;
+      box-shadow:0 4px 10px rgba(0,0,0,0.06);
+      white-space:pre-wrap;
+    }
+
+    .mensaje.bot{
+      align-self:flex-start;
+      background:var(--bot);
+      border-left:6px solid var(--accent);
+      color:var(--text);
+    }
+
+    .mensaje.user{
+      align-self:flex-end;
+      background:var(--user);
+      color:white;
+    }
+
+    /* typing indicator */
+    .typing{
+      align-self:flex-start;
+      display:inline-block;
+      padding:10px 14px;
+      border-radius:14px;
+      background:#fff3d9;
+      border-left:6px solid var(--accent);
+      color:var(--muted);
+      font-style:italic;
+      width:110px;
+    }
+
+    /* ===== Quick options ===== */
+    .quick-row{
+      display:flex;
+      gap:10px;
+      padding:10px 14px;
+      background: #fff6e9;
+      border-top:2px solid #e9d6b0;
+      border-bottom:2px solid #e9d6b0;
+    }
+
+    .quick-btn{
+      flex:1;
+      background:white;
+      border:2px solid #f0d9b2;
+      border-radius:12px;
+      padding:12px;
+      font-size:16px;
+      cursor:pointer;
+      display:flex;
+      gap:10px;
+      align-items:center;
+      justify-content:center;
+      box-shadow:0 6px 10px rgba(0,0,0,0.06);
+    }
+    .quick-btn:active{transform:translateY(2px)}
+    .quick-btn strong{color:var(--accent); font-size:18px}
+    .quick-small{font-size:14px;color:var(--muted)}
+
+    /* ===== Input area ===== */
+    .input-area{
+      display:flex;
+      gap:10px;
+      padding:12px;
+      background:white;
+      border-top:2px solid #e9d6b0;
+      align-items:center;
+    }
+    .input-area input{
+      flex:1;
+      padding:12px 14px;
+      border-radius:12px;
+      border:2px solid #ebd9b1;
+      font-size:17px;
+      outline:none;
+    }
+    .send-btn{
+      background:var(--accent);
+      color:white;
+      border:none;
+      padding:10px 14px;
+      border-radius:10px;
+      font-size:18px;
+      cursor:pointer;
+    }
+
+    /* ===== Menu inferior (mantener igual) ===== */
+    .menu-inferior{
+      position:fixed;
+      bottom:0;
+      left:0;
+      right:0;
+      background:white;
+      border-top:2px solid #e0c39a;
+      display:flex;
+      justify-content:space-around;
+      padding:8px 0;
+      z-index:100;
+    }
+    .item-menu{display:flex;flex-direction:column;align-items:center;text-decoration:none;color:var(--muted);font-size:13px}
+    .item-menu i{font-size:20px;margin-bottom:3px}
+    .item-menu.activo{color:var(--accent); font-weight:700}
+
+    /* responsive */
+    @media (max-width:480px){
+      .mensaje{font-size:16px}
+      .quick-btn{padding:10px;font-size:15px}
+      .input-area input{font-size:16px}
+    }
+  </style>
+</head>
+<body>
+
+  <!-- header (opcional) -->
+  <header class="header-chat">
+    <h2><i class="fa-solid fa-robot"></i> Asistente</h2>
+    <p>Toque una opción o escriba A/B/C/D</p>
+  </header>
+
+  <main class="chat-wrap" role="main">
+    <div class="chat-box" id="chatBox" aria-live="polite" aria-atomic="false"></div>
+
+    <!-- botones grandes con A/B/C/D -->
+    <div class="quick-row" role="navigation" aria-label="Opciones rápidas">
+      <button class="quick-btn" data-opt="A" aria-label="Opción A - Cómo usar la app">
+        <div style="text-align:left">
+          <strong>A</strong><div class="quick-small">Cómo usar la app</div>
+        </div>
+      </button>
+
+      <button class="quick-btn" data-opt="B" aria-label="Opción B - Recordatorios">
+        <div style="text-align:left">
+          <strong>B</strong><div class="quick-small">Ver recordatorios</div>
+        </div>
+      </button>
+
+      <button class="quick-btn" data-opt="C" aria-label="Opción C - Contactar familiar">
+        <div style="text-align:left">
+          <strong>C</strong><div class="quick-small">Contactar a un familiar</div>
+        </div>
+      </button>
+
+      <button class="quick-btn" data-opt="D" aria-label="Opción D - Ajustes">
+        <div style="text-align:left">
+          <strong>D</strong><div class="quick-small">Ajustes y accesibilidad</div>
+        </div>
+      </button>
+    </div>
+
+    <!-- campo de texto -->
+    <div class="input-area" role="form" aria-label="Enviar mensaje">
+      <input id="userInput" aria-label="Escriba su mensaje" placeholder="Escriba A, B, C o D..." />
+      <button class="send-btn" id="sendBtn" aria-label="Enviar">Enviar</button>
+    </div>
+  </main>
+
+  <!-- menú inferior -->
+  <nav class="menu-inferior" aria-label="Menú inferior">
+    <a class="item-menu" href="home.html"><i class="fa-solid fa-house"></i><span>Inicio</span></a>
+    <a class="item-menu activo" href="chatbot.html"><i class="fa-solid fa-robot"></i><span>Chatbot</span></a>
+    <a class="item-menu" href="contactos.html"><i class="fa-solid fa-phone"></i><span>Contactos</span></a>
+    <a class="item-menu" href="index.html"><i class="fa-solid fa-right-from-bracket"></i><span>Salir</span></a>
+  </nav>
+
+  <script>
+    // referencias
+    const chatBox = document.getElementById('chatBox');
+    const quickBtns = document.querySelectorAll('.quick-btn');
+    const input = document.getElementById('userInput');
+    const sendBtn = document.getElementById('sendBtn');
+
+    // respuestas mapeadas
+    
+    
+    const respuestas = {
+  A: "Perfecto, te explico cómo usar la pantalla principal (Inicio/Home):\n\n" +
+     "¿Qué ves en el Inicio?\n" +
+     "Allí vas a encontrar botones grandes para que todo sea fácil de tocar y leer.\n\n" +
+
+     "¿Para qué sirve cada botón?\n" +
+     "- Recordatorios: Aquí podés ver y activar alarmas como tomar medicación o realizar una llamada importante.\n" +
+     "- Contactos: Te muestra una lista de familiares o personas importantes. Tocando un contacto, la app te ayuda a llamar.\n" +
+     "- Tutoriales: Encontrarás guías paso a paso que muestran cómo realizar acciones comunes como llamadas, enviar mensajes, usar WhatsApp o cambiar configuraciones.\n" +
+     "- Ajustes: Podés cambiar el tamaño de la letra, activar alto contraste, sonido y accesibilidad.\n" +
+     "- Ayuda / Asistente: Te permite hablar conmigo y resolver dudas.\n\n" +
+
+     "También abajo tenés un menú fijo:\n" +
+     "- Inicio: Volvés a la pantalla principal.\n" +
+     "- Chatbot: Entrás a esta conversación.\n" +
+     "- Contactos: Acceso directo a tus contactos.\n" +
+     "- Salir: Cerrar la aplicación.\n\n" +
+
+     "¿Querés que te muestre un recorrido guiado del Home paso a paso?",
+
+  B: "Tus recordatorios activos son:\n- Tomar medicación 08:00\n- Llamar al doctor 16:00\nPodés gestionarlos desde la sección Recordatorios.",
+
+  C: "Para contactar a un familiar: abrí Contactos desde el menú y tocá el número de la persona. ¿Querés que llame ahora al contacto de emergencia?",
+
+  D: "En Ajustes podés aumentar el tamaño de letra, activar alto contraste y configurar notificaciones. ¿Querés que abra Ajustes?"
+};
+
+
+
+    // función para agregar burbujas
+    function pushMessage(text, who='bot'){
+      const div = document.createElement('div');
+      div.className = 'mensaje ' + (who === 'bot' ? 'bot' : 'user');
+      div.textContent = text;
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+      return div;
+    }
+
+    // efecto de escritura del bot
+    function typeBot(text){
+      const bubble = document.createElement('div');
+      bubble.className = 'mensaje bot';
+      chatBox.appendChild(bubble);
+      chatBox.scrollTop = chatBox.scrollHeight;
+
+      let i = 0;
+      const speed = 20; // ms por caracter
+      return new Promise(resolve => {
+        const interval = setInterval(() => {
+          bubble.textContent = text.slice(0, i);
+          i++;
+          chatBox.scrollTop = chatBox.scrollHeight;
+          if(i > text.length){
+            clearInterval(interval);
+            resolve(bubble);
+          }
+        }, speed);
+      });
+    }
+
+    // procesar opción (A/B/C/D) y mostrar respuesta con typing
+    async function procesarOpcion(opt){
+      opt = (''+opt).toUpperCase();
+      // mostrar la elección del usuario como burbuja
+      pushMessage(opt, 'user');
+
+      // pequeño retardo para UX
+      await new Promise(r => setTimeout(r, 450));
+
+      // escribir la respuesta con efecto
+      const resp = respuestas[opt] || "Lo siento, no entendí. Por favor escribí A, B, C o D.";
+      await typeBot(resp);
+    }
+
+    // manejadores botones rápidos
+    quickBtns.forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const opt = btn.getAttribute('data-opt');
+        procesarOpcion(opt);
+      });
+    });
+
+    // enviar por input (letra o texto)
+    function handleSend(){
+      const text = input.value.trim();
+      if(!text) return;
+      // si la persona escribe sólo la letra
+      const first = text[0].toUpperCase();
+      input.value = '';
+      if(['A','B','C','D'].includes(first)){
+        procesarOpcion(first);
+      } else {
+        // si escribe otra cosa, intentar procesar semánticamente simple
+        pushMessage(text, 'user');
+        setTimeout(async ()=>{
+          // respuestas simples por palabra clave
+          const t = text.toLowerCase();
+          if(t.includes('llamar') || t.includes('contacto')) await typeBot(respuestas['C']);
+          else if(t.includes('record') || t.includes('medic')) await typeBot(respuestas['B']);
+          else if(t.includes('ajuste') || t.includes('letra')) await typeBot(respuestas['D']);
+          else if(t.includes('cómo') || t.includes('usar')) await typeBot(respuestas['A']);
+          else await typeBot("Lo siento, no entendí bien. Podés elegir A, B, C o D o tocar un botón.");
+        }, 500);
+      }
+    }
+
+    sendBtn.addEventListener('click', handleSend);
+    input.addEventListener('keydown', (e) => {
+      if(e.key === 'Enter') handleSend();
+    });
+
+    // mensaje inicial con typing
+    (async function init(){
+      await new Promise(r => setTimeout(r,300));
+      await typeBot("¡Hola! 👋 Soy tu asistente. ¿Qué necesitás hoy?\nA) Cómo usar la app\nB) Ver mis recordatorios\nC) Contactar a un familiar\nD) Ajustes");
+    })();
+  </script>
+</body>
+</html>

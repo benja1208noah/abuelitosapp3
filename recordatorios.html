@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Recordatorios - Abuelitos App</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body class="recordatorios-body">
+
+  <header class="header-recordatorios">
+    <h1>Recordatorios</h1>
+    <p>Programá alertas para pastillas, turnos y actividades.</p>
+  </header>
+
+  <main class="recordatorios-main">
+
+    <!-- FORM CREAR -->
+    <section class="crear-recordatorio-card">
+      <h2>Crear un recordatorio</h2>
+
+      <label class="label">Título</label>
+      <input id="r-titulo" class="input-grande" placeholder="Ej: Tomar pastillas" />
+
+      <label class="label">Fecha y hora</label>
+      <input id="r-fecha-hora" type="datetime-local" class="input-grande" />
+
+      <label class="label">Repetir</label>
+      <select id="r-repetir" class="input-grande">
+        <option value="once">Sólo una vez</option>
+        <option value="daily">Diario</option>
+      </select>
+
+      <div style="display:flex; gap:12px; margin-top:12px;">
+        <button id="btn-guardar-record" class="boton-principal">Guardar recordatorio</button>
+        <button id="btn-limpiar" class="boton-secundario">Limpiar</button>
+      </div>
+    </section>
+
+    <!-- LISTA -->
+    <section class="lista-recordatorios-card">
+      <h2>Próximos recordatorios</h2>
+      <div id="lista-recordatorios" class="lista-recordatorios"></div>
+      <p id="sin-records" style="color:#6f5b49; display:none; margin-top:12px;">No hay recordatorios. Creá uno :)</p>
+    </section>
+
+  </main>
+
+  <!-- MENÚ INFERIOR -->
+  <nav class="menu-inferior">
+    <a class="item-menu" href="home.html"><i class="fa-solid fa-house"></i><span>Inicio</span></a>
+    <a class="item-menu" href="tutoriales.html"><i class="fa-solid fa-book"></i><span>Tutoriales</span></a>
+    <a class="item-menu" href="accesibilidad.html"><i class="fa-solid fa-universal-access"></i><span>Acceso</span></a>
+    <a class="item-menu" href="asistente.html"><i class="fa-solid fa-handshake-angle"></i><span>Asistente</span></a>
+    <a class="item-menu activo" href="recordatorios.html"><i class="fa-solid fa-bell"></i><span>Recordatorios</span></a>
+  </nav>
+
+<script>
+/* ===== Recordatorios: lógica JS =====
+   - Guarda en localStorage con clave "abuelitos_recordatorios"
+   - Programa notificaciones mientras la página esté abierta
+   - Usa Notification API y WebAudio para sonido
+*/
+
+const STORAGE_KEY = 'abuelitos_recordatorios';
+
+// utilidades
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+function parseDateInput(v) { return v ? new Date(v) : null; }
+
+// reproducir beep con WebAudio
+function beep() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.value = 880;
+    o.connect(g);
+    g.connect(ctx.destination);
+    g.gain.value = 0.02;
+    o.start();
+    setTimeout(()=>{ o.stop(); ctx.close(); }, 450);
+  } catch (e) { /* no crítico */ }
+}
+
+// notificación del navegador (si el usuario la permitió)
+async function showNotification(title, body) {
+  if (!("Notification" in window)) {
+    alert(title + "\n\n" + body);
+    return;
+  }
+  if (Notification.permission === "granted") {
+    try {
+      new Notification(title, { body });
+    } catch (e) { alert(title + "\n\n" + body); }
+  } else if (Notification.permission !== "denied") {
+    const p = await Notification.requestPermission();
+    if (p === 'granted') {
+      new Notification(title, { body });
+    } else {
+      alert(title + "\n\n" + body);
+    }
+  } else {
+    alert(title + "\n\n" + body);
+  }
+}
+
+// cargar y guardar
+function cargarRecordatorios() {
+  const raw = localStorage.getItem(STORAGE_KEY) || '[]';
+  try { return JSON.parse(raw); } catch(e){ return []; }
+}
+function guardarRecordatorios(list) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+}
+
+// UI
+const listaEl = document.getElementById('lista-recordatorios');
+const sinEl = document.getElementById('sin-records');
+const btnGuardar = document.getElementById('btn-guardar-record');
+const btnLimpiar = document.getElementById('btn-limpiar');
+
+function renderLista() {
+  const items = cargarRecordatorios().sort((a,b)=> new Date(a.nextAt) - new Date(b.nextAt));
+  listaEl.innerHTML = '';
+  if (items.length === 0) sinEl.style.display = 'block'; else sinEl.style.display = 'none';
+  items.forEach(item => {
+    const card = document.createElement('div');
+    card.className = 'record-card';
+    if (item.done) card.classList.add('record-hecho');
+
+    const titulo = document.createElement('div');
+    titulo.className = 'record-titulo';
+    titulo.innerText = item.title;
+
+    const fecha = document.createElement('div');
+    const d = new Date(item.nextAt);
+    fecha.className = 'record-fecha';
+    fecha.innerText = isNaN(d) ? 'Sin fecha' : d.toLocaleString();
+
+    const acciones = document.createElement('div');
+    acciones.className = 'record-acciones';
+
+    const btnHecho = document.createElement('button');
+    btnHecho.className = 'mini-btn';
+    btnHecho.innerHTML = item.done ? '<i class="fa-solid fa-rotate-left"></i> Deshacer' : '<i class="fa-solid fa-check"></i> Hecho';
+    btnHecho.onclick = () => toggleHecho(item.id);
+
+    const btnEditar = document.createElement('button');
+    btnEditar.className = 'mini-btn';
+    btnEditar.innerHTML = '<i class="fa-solid fa-pen"></i> Editar';
+    btnEditar.onclick = () => editarRecord(item.id);
+
+    const btnEliminar = document.createElement('button');
+    btnEliminar.className = 'mini-btn danger';
+    btnEliminar.innerHTML = '<i class="fa-solid fa-trash"></i> Eliminar';
+    btnEliminar.onclick = () => eliminarRecord(item.id);
+
+    acciones.appendChild(btnHecho);
+    acciones.appendChild(btnEditar);
+    acciones.appendChild(btnEliminar);
+
+    card.appendChild(titulo);
+    card.appendChild(fecha);
+    card.appendChild(acciones);
+
+    listaEl.appendChild(card);
+  });
+}
+
+// acciones
+function toggleHecho(id){
+  const list = cargarRecordatorios();
+  const idx = list.findIndex(x=>x.id===id); if (idx<0) return;
+  list[idx].done = !list[idx].done;
+  // si es diario y lo marcó como hecho, programar siguiente día
+  if (list[idx].done && list[idx].repeat === 'daily') {
+    const next = new Date(list[idx].nextAt);
+    next.setDate(next.getDate()+1);
+    list[idx].nextAt = next.toISOString();
+    list[idx].done = false; // lo consideramos entregado y reprogramado automáticamente
+  }
+  guardarRecordatorios(list);
+  renderLista();
+  scheduleAlarms();
+}
+
+function eliminarRecord(id){
+  if (!confirm('¿Eliminar este recordatorio?')) return;
+  const list = cargarRecordatorios().filter(x=>x.id!==id);
+  guardarRecordatorios(list);
+  renderLista();
+  scheduleAlarms();
+}
+
+function editarRecord(id){
+  const list = cargarRecordatorios();
+  const item = list.find(x=>x.id===id);
+  if (!item) return;
+  // rellenar formulario
+  document.getElementById('r-titulo').value = item.title;
+  const dt = new Date(item.nextAt);
+  const isoLocal = dt.toISOString().slice(0,16); // yyyy-mm-ddThh:mm
+  document.getElementById('r-fecha-hora').value = isoLocal;
+  document.getElementById('r-repetir').value = item.repeat || 'once';
+  // eliminar antiguo e indicar que se editará (creará nuevo)
+  eliminarRecord(id);
+}
+
+// crear
+btnGuardar.addEventListener('click', ()=>{
+  const title = document.getElementById('r-titulo').value.trim();
+  const dtval = document.getElementById('r-fecha-hora').value;
+  const repeat = document.getElementById('r-repetir').value;
+  if (!title) { alert('Ingresá un título para el recordatorio.'); return; }
+  const dt = parseDateInput(dtval);
+  if (!dt || isNaN(dt)) { alert('Seleccioná fecha y hora válidas.'); return; }
+  const item = {
+    id: uid(),
+    title,
+    createdAt: new Date().toISOString(),
+    nextAt: dt.toISOString(),
+    repeat,
+    done: false
+  };
+  const list = cargarRecordatorios();
+  list.push(item);
+  guardarRecordatorios(list);
+  renderLista();
+  scheduleAlarms();
+  // limpiar
+  document.getElementById('r-titulo').value = '';
+  document.getElementById('r-fecha-hora').value = '';
+  document.getElementById('r-repetir').value = 'once';
+});
+
+btnLimpiar.addEventListener('click', ()=>{
+  document.getElementById('r-titulo').value = '';
+  document.getElementById('r-fecha-hora').value = '';
+  document.getElementById('r-repetir').value = 'once';
+});
+
+// programación de alarmas mientras la página esté abierta
+let scheduledTimeouts = [];
+function clearScheduled() {
+  scheduledTimeouts.forEach(t=>clearTimeout(t));
+  scheduledTimeouts = [];
+}
+
+function scheduleAlarms() {
+  clearScheduled();
+  const list = cargarRecordatorios();
+  const now = new Date();
+  list.forEach(item => {
+    const when = new Date(item.nextAt);
+    // si pasado y no repetible, saltarlo
+    if (when < now && item.repeat === 'once') return;
+    // calcular siguiente ocurrencia válida
+    let next = new Date(item.nextAt);
+    if (item.repeat === 'daily') {
+      while (next < now) { next.setDate(next.getDate()+1); }
+    }
+    const diff = next.getTime() - now.getTime();
+    // programar si está dentro de un rango razonable (ej: 30 días)
+    if (diff >= 0 && diff < 1000 * 60 * 60 * 24 * 30) {
+      const t = setTimeout(()=> {
+        // notificar y sonido
+        showNotification('Recordatorio: ' + item.title, 'Hora: ' + next.toLocaleString());
+        beep();
+        // si es once, marcar como hecho; si es daily dejar la próxima fecha
+        const currentList = cargarRecordatorios();
+        const idx = currentList.findIndex(x=>x.id===item.id);
+        if (idx >= 0) {
+          if (currentList[idx].repeat === 'once') {
+            currentList[idx].done = true;
+          } else if (currentList[idx].repeat === 'daily') {
+            const n = new Date(currentList[idx].nextAt);
+            n.setDate(n.getDate()+1);
+            currentList[idx].nextAt = n.toISOString();
+          }
+          guardarRecordatorios(currentList);
+          renderLista();
+          scheduleAlarms(); // reprogramar siguientes
+        }
+      }, diff);
+      scheduledTimeouts.push(t);
+    }
+  });
+}
+
+// inicialización
+document.addEventListener('DOMContentLoaded', () => {
+  // pedir permiso de notificaciones en background (opcional)
+  if ("Notification" in window && Notification.permission !== "granted" && Notification.permission !== "denied") {
+    // pedimos cuando el usuario crea su primer recordatorio (no de golpe)
+    // aquí nada: se solicitará en showNotification si es necesario
+  }
+  renderLista();
+  scheduleAlarms();
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Accesibilidad - Abuelitos App</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+
+<body class="acceso-body">
+
+  <header class="header-acceso">
+    <h1>Accesibilidad</h1>
+    <p>Personalizá la app para que sea más cómoda para vos.</p>
+  </header>
+
+
+  <section class="acceso-lista">
+
+    <!-- TAMAÑO DE LETRA -->
+    <div class="acceso-card">
+      <div class="acceso-info">
+        <i class="fa-solid fa-text-height acceso-icono"></i>
+        <h2>Tamaño de letra</h2>
+        <p>Elegí un tamaño que puedas leer cómodamente.</p>
+      </div>
+
+      <input type="range" min="14" max="30" value="18" class="slider-letra"
+             oninput="cambiarLetra(this.value)">
+    </div>
+
+
+    <!-- ALTO CONTRASTE -->
+    <div class="acceso-card" onclick="toggleContraste()">
+      <div class="acceso-info">
+        <i class="fa-solid fa-circle-half-stroke acceso-icono"></i>
+        <h2>Modo alto contraste</h2>
+        <p>Colores más fuertes para ver mejor.</p>
+      </div>
+      <button class="boton-acceso">Activar</button>
+    </div>
+
+
+    <!-- MODO OSCURO -->
+    <div class="acceso-card" onclick="toggleDarkMode()">
+      <div class="acceso-info">
+        <i class="fa-solid fa-moon acceso-icono"></i>
+        <h2>Modo oscuro</h2>
+        <p>Cuida la vista en lugares con poca luz.</p>
+      </div>
+      <button class="boton-acceso">Activar</button>
+    </div>
+
+
+    <!-- BOTONES GRANDES -->
+    <div class="acceso-card" onclick="toggleBotonesGrandes()">
+      <div class="acceso-info">
+        <i class="fa-solid fa-hand-pointer acceso-icono"></i>
+        <h2>Botones grandes</h2>
+        <p>Ideal para tocar con más facilidad.</p>
+      </div>
+      <button class="boton-acceso">Activar</button>
+    </div>
+
+  </section>
+
+
+  <!-- MENÚ INFERIOR -->
+  <nav class="menu-inferior">
+    <a class="item-menu" href="home.html">
+      <i class="fa-solid fa-house"></i>
+      <span>Inicio</span>
+    </a>
+
+    <a class="item-menu" href="tutoriales.html">
+      <i class="fa-solid fa-book"></i>
+      <span>Tutoriales</span>
+    </a>
+
+    <a class="item-menu activo" href="accesibilidad.html">
+      <i class="fa-solid fa-universal-access"></i>
+      <span>Acceso</span>
+    </a>
+
+    <a class="item-menu" href="asistente.html">
+      <i class="fa-solid fa-handshake-angle"></i>
+      <span>Asistente</span>
+    </a>
+
+    <a class="item-menu" href="contactos.html">
+      <i class="fa-solid fa-phone"></i>
+      <span>Contactos</span>
+    </a>
+  </nav>
+
+
+  <script>
+    /* ===== Cambiar tamaño de letra ===== */
+    function cambiarLetra(valor) {
+      document.documentElement.style.fontSize = valor + "px";
+    }
+
+    /* ===== Modo alto contraste ===== */
+    function toggleContraste() {
+      document.body.classList.toggle("alto-contraste");
+    }
+
+    /* ===== Modo oscuro ===== */
+    function toggleDarkMode() {
+      document.body.classList.toggle("modo-oscuro");
+    }
+
+    /* ===== Botones grandes ===== */
+    function toggleBotonesGrandes() {
+      document.body.classList.toggle("botones-grandes");
+    }
+  </script>
+
+</body>
+</html>

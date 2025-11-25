@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Abuelitos App - Inicio</title>
+
+  <!-- Fuente profesional -->
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Iconos -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+
+  <!-- Estilos -->
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+
+<body class="home-body">
+
+  <!-- OVERLAY -->
+  <div id="overlay" class="overlay" onclick="toggleMenu()"></div>
+
+  <!-- BOTÓN MENÚ -->
+  <div class="menu-btn" onclick="toggleMenu()">
+    <i class="fa-solid fa-bars"></i>
+  </div>
+
+  <!-- MENÚ LATERAL -->
+  <aside id="menuLateral" class="menu-lateral">
+
+    <div class="menu-header">
+      <img src="img/logo2.jpg" class="menu-user" alt="Usuario">
+      <div>
+        <h3 id="menuNombre">Usuario</h3>
+        <p class="menu-sub">Mi perfil</p>
+      </div>
+    </div>
+
+    <nav class="menu-links">
+      <a href="home.html"><i class="fa-solid fa-house"></i> Inicio</a>
+      <a href="tutoriales.html"><i class="fa-solid fa-graduation-cap"></i> Tutoriales</a>
+      <a href="accesibilidad.html"><i class="fa-solid fa-universal-access"></i> Accesibilidad</a>
+      <a href="contactos.html"><i class="fa-solid fa-phone"></i> Contactos</a>
+      <a href="recordatorios.html"><i class="fa-solid fa-bell"></i> Recordatorios</a>
+    </nav>
+
+    <div class="menu-footer">
+      <a href="index.html" class="cerrar-sesion">
+        <i class="fa-solid fa-door-open"></i> Cerrar sesión
+      </a>
+    </div>
+
+  </aside>
+
+  <!-- CONTENIDO -->
+  <div id="contenido">
+
+    <!-- HEADER -->
+    <header class="header-usuario">
+
+      <div class="app-info">
+        <img src="img/abuelitos.png" class="app-logo" alt="App logo">
+        <h1 class="app-title">AbuelitosApp</h1>
+      </div>
+
+      <div class="usuario-info">
+        <img src="img/logo2.jpg" alt="Usuario" class="usuario-foto">
+        <div>
+          <h2 id="usuarioNombre">Usuario</h2>
+          <p class="bienvenida-texto">¡Qué bueno verte nuevamente!</p>
+        </div>
+      </div>
+
+    </header>
+
+    <p class="pregunta-home">¿Qué necesitas hoy?</p>
+
+    <!-- TARJETAS GRID -->
+    <section class="home-grid">
+
+  <a href="tutoriales.html" class="card-opcion">
+    <i class="fa-solid fa-graduation-cap icono-card"></i>
+    <span>Tutoriales</span>
+  </a>
+
+  <a href="accesibilidad.html" class="card-opcion">
+    <i class="fa-solid fa-universal-access icono-card"></i>
+    <span>Accesibilidad</span>
+  </a>
+
+  <a href="contactos.html" class="card-opcion">
+    <i class="fa-solid fa-phone-volume icono-card"></i>
+    <span>Contactos</span>
+  </a>
+
+  <a href="recordatorios.html" class="card-opcion">
+    <i class="fa-solid fa-bell icono-card"></i>
+    <span>Recordatorios</span>
+  </a>
+
+  <!-- NUEVO BOTÓN RADIO -->
+  <a href="radio.html" class="card-opcion">
+    <i class="fa-solid fa-radio icono-card"></i>
+    <span>Radio</span>
+  </a>
+
+  <!-- NUEVO BOTÓN NOTICIAS -->
+  <a href="noticias.html" class="card-opcion">
+    <i class="fa-solid fa-newspaper icono-card"></i>
+    <span>Noticias</span>
+  </a>
+
+</section> 
+
+    <!-- MENÚ INFERIOR -->
+    <nav class="menu-inferior">
+
+      <a class="item-menu activo" href="home.html">
+        <i class="fa-solid fa-house"></i>
+        <span>Inicio</span>
+      </a>
+
+      <a class="item-menu chatbot-btn" href="chatbot.html">
+        <i class="fa-solid fa-robot"></i>
+        <span>Chatbot</span>
+      </a>
+
+      <a class="item-menu salir-btn" href="index.html">
+        <i class="fa-solid fa-right-from-bracket"></i>
+        <span>Cerrar sesión</span>
+      </a>
+
+    </nav>
+
+  </div>
+
+  <!-- SCRIPT -->
+  <script>
+    function toggleMenu() {
+      const menu = document.getElementById("menuLateral");
+      const btn = document.querySelector(".menu-btn");
+      const overlay = document.getElementById("overlay");
+      const contenido = document.getElementById("contenido");
+
+      menu.classList.toggle("abierto");
+      document.body.classList.toggle("menu-abierto");
+      btn.classList.toggle("activo");
+      overlay.classList.toggle("visible");
+      contenido.classList.toggle("contenido-desplazado");
+    }
+
+    // Setear usuario
+    const usuario = {
+      nombre: "Marísol Andrea"
+    };
+
+    document.getElementById("menuNombre").textContent = usuario.nombre;
+    document.getElementById("usuarioNombre").textContent = usuario.nombre;
+  </script>
+
+</body>
+</html>

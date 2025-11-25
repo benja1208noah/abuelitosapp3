@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Tutoriales - Abuelitos App (con pasos e imágenes)</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+
+  <style>
+    :root{
+      --accent: #4e73df;
+      --accent2: #E09F3E;
+      --bg: #f5f7fb;
+      --card:#ffffff;
+      --muted:#6b563f;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:'Nunito',system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;
+      background:var(--bg);
+      color:#222;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+
+    /* HEADER */
+    .header-tutoriales {
+      text-align:center;
+      padding:32px 20px;
+      background:linear-gradient(135deg,var(--accent),#6fa8ff);
+      color:white;
+      border-bottom-left-radius:24px;
+      border-bottom-right-radius:24px;
+      box-shadow:0 6px 18px rgba(0,0,0,0.12);
+    }
+    .header-tutoriales h1{font-size:28px;margin:0 0 6px;font-weight:800}
+    .header-tutoriales p{margin:0;font-size:15px;color:rgba(255,255,255,0.9)}
+
+    /* BUSCADOR */
+    .buscador-box{width:92%;max-width:960px;margin:20px auto;position:relative}
+    .buscador-input{
+      width:100%;
+      padding:16px 52px 16px 18px;
+      border-radius:14px;border:none;font-size:18px;background:var(--card);
+      box-shadow:0 6px 18px rgba(0,0,0,0.06);
+    }
+    .buscador-icon{position:absolute;right:18px;top:50%;transform:translateY(-50%);font-size:20px;color:var(--muted)}
+
+    /* LISTA */
+    .lista-tutoriales{width:100%;max-width:1100px;margin:18px auto 120px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;padding:0 10px}
+    .tutorial-card{
+      background:var(--card);display:flex;gap:18px;align-items:flex-start;padding:18px;border-radius:16px;text-decoration:none;color:inherit;
+      box-shadow:0 8px 20px rgba(16,24,40,0.06);transition:transform .18s,box-shadow .18s;
+      cursor:pointer;
+    }
+    .tutorial-card:hover{transform:translateY(-6px);box-shadow:0 18px 40px rgba(16,24,40,0.12)}
+    .icono-tutorial{font-size:36px;color:var(--accent);min-width:54px;text-align:center}
+    .tutorial-card h3{margin:0 0 6px;font-size:20px}
+    .tutorial-card p{margin:0;color:var(--muted);font-size:15px;line-height:1.4}
+
+    /* PANTALLA DEL TUTORIAL (overlay card) */
+    .tutorial-pantalla{
+      display:none;
+      position:fixed;inset:6% 5%;z-index:1200;max-width:1200px;margin:auto;
+      background:var(--card);border-radius:18px;padding:20px 22px;box-shadow:0 30px 80px rgba(11,22,50,0.35);overflow:auto;
+    }
+    .pantalla-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+    .pantalla-header h2{margin:0;font-size:22px}
+    .btn-volver{background:var(--accent);color:white;border:none;padding:10px 14px;border-radius:12px;font-size:16px;cursor:pointer;box-shadow:0 6px 18px rgba(16,24,40,0.12)}
+    .pantalla-grid{display:grid;grid-template-columns:1fr 420px;gap:20px}
+    .video-box iframe{width:100%;height:300px;border-radius:12px;border:none;box-shadow:0 8px 24px rgba(11,22,50,0.12)}
+    .contenido-pasos{background:linear-gradient(180deg,#fff,#fff);padding:14px;border-radius:12px}
+    .pasos{list-style:none;padding:0;margin:0;font-size:18px;line-height:1.6;color:#222}
+    .pasos li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px dashed rgba(0,0,0,0.05)}
+    .pasos li:last-child{border-bottom:0}
+    .paso-num{background:var(--accent2);color:white;width:36px;height:36px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;font-weight:700}
+    .paso-text{flex:1}
+
+    /* VISOR IMÁGENES (mini slideshow) */
+    .visor{
+      margin-top:14px;
+      background:#faf9f6;padding:12px;border-radius:12px;border:1px solid rgba(0,0,0,0.04)
+    }
+    .visor-main{position:relative;border-radius:10px;overflow:hidden;background:#000}
+    .visor-main img{width:100%;height:100%;object-fit:contain;display:block;background:#111}
+    .visor-controls{display:flex;justify-content:space-between;gap:10px;margin-top:10px;align-items:center}
+    .mini-thumbs{display:flex;gap:8px;overflow:auto;padding-bottom:6px}
+    .thumb{width:72px;height:58px;border-radius:8px;overflow:hidden;flex:0 0 auto;border:2px solid transparent;cursor:pointer}
+    .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+    .thumb.activo{border-color:var(--accent)}
+
+    .nav-arrow{background:rgba(0,0,0,0.45);color:white;border:none;padding:10px 12px;border-radius:10px;cursor:pointer}
+    .nota-aclaratoria{margin-top:12px;font-size:14px;color:var(--muted)}
+
+    /* RESPONSIVE: en pantallas chicas apila video y pasos */
+    @media (max-width:980px){
+      .pantalla-grid{grid-template-columns:1fr}
+      .video-box iframe{height:220px}
+      .visor-main{height:260px}
+    }
+
+    @media (max-width:480px){
+      .header-tutoriales h1{font-size:22px}
+      .tutorial-card h3{font-size:18px}
+      .pasos{font-size:16px}
+    }
+    /* ================================
+   MENÚ INFERIOR PROFESIONAL
+================================ */
+.menu-inferior {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background: white;
+  display: flex;
+  justify-content: space-around;
+  padding: 10px 0;
+  box-shadow: 0px -3px 15px rgba(0,0,0,0.15);
+  border-radius: 14px 14px 0 0;
+  z-index: 999;
+}
+
+.menu-inferior .item-menu {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-decoration: none;
+  color: #6b6b6b;
+  font-size: 14px;
+  transition: 0.25s ease;
+}
+
+.menu-inferior .item-menu i {
+  font-size: 22px;
+  margin-bottom: 4px;
+}
+
+.menu-inferior .item-menu:hover {
+  transform: translateY(-4px);
+  color: #E09F3E;
+}
+
+.menu-inferior .activo {
+  color: #E09F3E;
+  font-weight: bold;
+  transform: translateY(-3px);
+}
+
+/* Evita que el contenido quede debajo del menú */
+body {
+  padding-bottom: 80px !important;
+}
+
+  </style>
+</head>
+<body>
+
+  <header class="header-tutoriales">
+    <h1>Aprendé paso a paso</h1>
+    <p>Guías con imágenes y videos, pensadas para personas mayores.</p>
+  </header>
+
+  <div class="buscador-box">
+    <input id="buscador" class="buscador-input" placeholder="Buscar tutorial (ej.: WhatsApp, videollamada, email)...">
+    <i class="fa-solid fa-magnifying-glass buscador-icon" aria-hidden="true"></i>
+  </div>
+
+  <section id="lista" class="lista-tutoriales" aria-label="Lista de tutoriales">
+    <article class="tutorial-card" tabindex="0" role="button" onclick="abrirTutorial('whatsapp')">
+      <div class="icono-tutorial"><i class="fa-brands fa-whatsapp"></i></div>
+      <div>
+        <h3>Cómo usar WhatsApp</h3>
+        <p>Mensajes, fotos, audios y videollamadas - explicado paso a paso con imágenes.</p>
+      </div>
+    </article>
+
+    <article class="tutorial-card" tabindex="0" role="button" onclick="abrirTutorial('videollamadas')">
+      <div class="icono-tutorial"><i class="fa-solid fa-video"></i></div>
+      <div>
+        <h3>Hacer videollamadas</h3>
+        <p>Conectar con familiares en video de forma sencilla.</p>
+      </div>
+    </article>
+
+    <article class="tutorial-card" tabindex="0" role="button" onclick="abrirTutorial('email')">
+      <div class="icono-tutorial"><i class="fa-solid fa-envelope"></i></div>
+      <div>
+        <h3>Enviar un Email</h3>
+        <p>Escribir y enviar correos fácilmente, con imágenes de apoyo.</p>
+      </div>
+    </article>
+
+    <article class="tutorial-card" tabindex="0" role="button" onclick="abrirTutorial('youtube')">
+      <div class="icono-tutorial"><i class="fa-brands fa-youtube"></i></div>
+      <div>
+        <h3>Usar YouTube</h3>
+        <p>Buscar y reproducir videos: música, recetas y más.</p>
+      </div>
+    </article>
+
+    <article class="tutorial-card" tabindex="0" role="button" onclick="abrirTutorial('compras')">
+      <div class="icono-tutorial"><i class="fa-solid fa-cart-shopping"></i></div>
+      <div>
+        <h3>Comprar por Internet</h3>
+        <p>Consejos y pasos para comprar de forma segura.</p>
+      </div>
+    </article>
+
+    <article class="tutorial-card" tabindex="0" role="button" onclick="abrirTutorial('notificaciones')">
+      <div class="icono-tutorial"><i class="fa-solid fa-bell"></i></div>
+      <div>
+        <h3>Configurar notificaciones</h3>
+        <p>Activar o silenciar alertas para no perder mensajes importantes.</p>
+      </div>
+    </article>
+  </section>
+
+  <!-- Pantalla que muestra video, pasos e imágenes con visor -->
+  <section id="pantalla-tutorial" class="tutorial-pantalla" role="region" aria-modal="true" aria-hidden="true">
+    <div class="pantalla-header">
+      <h2 id="pantalla-titulo">Título</h2>
+      <button class="btn-volver" onclick="volver()" aria-label="Volver a la lista">← Volver</button>
+    </div>
+
+    <div class="pantalla-grid">
+      <div>
+        <div class="video-box" id="videoBox" aria-hidden="false">
+          <!-- iframe se inserta por JS -->
+        </div>
+
+        <div class="visor" aria-label="Visor de imágenes paso a paso">
+          <div class="visor-main" id="visorMain" style="height:320px;">
+            <img id="visorImg" src="" alt="Paso visual" />
+          </div>
+
+          <div class="visor-controls">
+            <div>
+              <button class="nav-arrow" id="prevBtn" aria-label="Anterior imagen">‹</button>
+              <button class="nav-arrow" id="nextBtn" aria-label="Siguiente imagen">›</button>
+            </div>
+            <div class="nota-aclaratoria" id="visorCaption">Paso 1 / N</div>
+          </div>
+
+          <div class="mini-thumbs" id="thumbs"></div>
+        </div>
+      </div>
+
+      <aside class="contenido-pasos" aria-label="Pasos detallados">
+        <h3>Pasos detallados</h3>
+        <ul class="pasos" id="listaPasos"></ul>
+
+        <p class="nota-aclaratoria">Si querés que te guíe paso a paso, tocá "Sí" en el chatbot o pedime que lo haga aquí.</p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- MENÚ INFERIOR -->
+  <nav class="menu-inferior" aria-label="Menú inferior">
+    <a class="item-menu" href="home.html"><i class="fa-solid fa-house"></i><span>Inicio</span></a>
+    <a class="item-menu activo" href="tutoriales.html"><i class="fa-solid fa-book"></i><span>Tutoriales</span></a>
+    <a class="item-menu" href="accesibilidad.html"><i class="fa-solid fa-universal-access"></i><span>Acceso</span></a>
+    <a class="item-menu" href="asistente.html"><i class="fa-solid fa-handshake-angle"></i><span>Asistente</span></a>
+    <a class="item-menu" href="contactos.html"><i class="fa-solid fa-phone"></i><span>Contactos</span></a>
+  </nav>
+
+  <script>
+    // DATA de tutoriales con pasos e imágenes (colocar imágenes en las rutas indicadas)
+    const DATA = {
+      whatsapp: {
+        titulo: "Cómo usar WhatsApp",
+        video: "https://www.youtube.com/watch?v=T0SQhLS9uWM",
+        pasos: [
+          { texto: "Abrí la aplicación WhatsApp desde tu celular (buscar el ícono verde).", img: "img/tutorials/whatsapp/1_abrir_whatsapp.png", alt: "Ícono de WhatsApp en la pantalla" },
+          { texto: "Tocá el contacto con quien querés hablar (la lista de contactos aparece aquí).", img: "img/tutorials/whatsapp/2_elegir_contacto.png", alt: "Lista de contactos en WhatsApp" },
+          { texto: "Escribí tu mensaje en el cuadro de texto y tocá el botón enviar (flecha).", img: "img/tutorials/whatsapp/3_escribir_enviar.png", alt: "Campo de texto y botón enviar" },
+          { texto: "Para enviar una foto tocá el clip 📎 y elegí 'Galería' o 'Cámara'.", img: "img/tutorials/whatsapp/4_adjuntar_foto.png", alt: "Icono de adjuntar en WhatsApp" },
+          { texto: "Para mandar un audio mantené presionado el micrófono y hablá.", img: "img/tutorials/whatsapp/5_grabar_audio.png", alt: "Botón de grabar audio" }
+        ]
+      },
+
+      videollamadas: {
+        titulo: "Cómo hacer videollamadas",
+        video: "https://www.youtube.com/embed/PqhKwq7KNqk",
+        pasos: [
+          { texto: "Abrí la app de videollamadas (ej.: WhatsApp, Zoom o Meet).", img: "img/tutorials/videollamadas/1_abrir_app.png", alt: "Pantalla con iconos de apps de videollamada" },
+          { texto: "Elegí el contacto o número con quien querés hablar.", img: "img/tutorials/videollamadas/2_contacto.png", alt: "Elegir contacto" },
+          { texto: "Tocá el ícono de videollamada (ícono de cámara).", img: "img/tutorials/videollamadas/3_tocar_camara.png", alt: "Icono de videollamada" },
+          { texto: "Esperá a que la otra persona atienda y disfrutá la conversación.", img: "img/tutorials/videollamadas/4_en_llamada.png", alt: "Videollamada en curso" }
+        ]
+      },
+
+      email: {
+        titulo: "Cómo enviar un Email",
+        video: "https://www.youtube.com/embed/Nuu_pZkP7qo",
+        pasos: [
+          { texto: "Abrí la aplicación de correo (ej.: Gmail).", img: "img/tutorials/email/1_abrir_gmail.png", alt: "Ícono de Gmail" },
+          { texto: "Tocá 'Redactar' para iniciar un nuevo correo.", img: "img/tutorials/email/2_redactar.png", alt: "Botón redactar" },
+          { texto: "Escribí la dirección del destinatario, asunto y el mensaje.", img: "img/tutorials/email/3_escribir.png", alt: "Formulario de correo" },
+          { texto: "Tocá 'Enviar' para mandar el correo.", img: "img/tutorials/email/4_enviar.png", alt: "Botón enviar correo" }
+        ]
+      },
+
+      youtube: {
+        titulo: "Cómo usar YouTube",
+        video: "https://www.youtube.com/embed/2MqKcWXDTH0",
+        pasos: [
+          { texto: "Abrí YouTube en tu celular (ícono rojo).", img: "img/tutorials/youtube/1_abrir_youtube.png", alt: "Ícono de YouTube" },
+          { texto: "Escribí lo que querés ver en el buscador y tocá la lupa.", img: "img/tutorials/youtube/2_buscar.png", alt: "Campo de búsqueda" },
+          { texto: "Tocá el video que querés ver y usá el botón de pantalla completa.", img: "img/tutorials/youtube/3_reproducir.png", alt: "Reproductor de YouTube" }
+        ]
+      },
+
+      compras: {
+        titulo: "Comprar por Internet",
+        video: "https://www.youtube.com/embed/eyA0sBUHP1A",
+        pasos: [
+          { texto: "Entrá a la tienda (ej.: Mercado Libre).", img: "img/tutorials/compras/1_entrar_tienda.png", alt: "Pantalla inicio tienda" },
+          { texto: "Buscá el producto y leé la descripción y comentarios.", img: "img/tutorials/compras/2_leer_comentarios.png", alt: "Página de producto con reseñas" },
+          { texto: "Tocá 'Comprar ahora' y completá tu dirección.", img: "img/tutorials/compras/3_comprar.png", alt: "Botón comprar" },
+          { texto: "Elegí método de pago seguro (tarjeta o Mercado Pago).", img: "img/tutorials/compras/4_pago.png", alt: "Formulario de pago" }
+        ]
+      },
+
+      notificaciones: {
+        titulo: "Configurar notificaciones",
+        video: "https://www.youtube.com/embed/YX7kQaPBWZU",
+        pasos: [
+          { texto: "Abrí Configuración en tu celular.", img: "img/tutorials/notificaciones/1_abrir_config.png", alt: "Icono configuración" },
+          { texto: "Buscá 'Notificaciones' y tocá la app que querés cambiar.", img: "img/tutorials/notificaciones/2_elegir_app.png", alt: "Lista de apps" },
+          { texto: "Activá o desactivá sonidos y alertas según tu preferencia.", img: "img/tutorials/notificaciones/3_activar.png", alt: "Opciones de notificación" }
+        ]
+      }
+    };
+
+    // referencias DOM
+    const pantalla = document.getElementById('pantalla-tutorial');
+    const tituloPant = document.getElementById('pantalla-titulo');
+    const videoBox = document.getElementById('videoBox');
+    const listaPasos = document.getElementById('listaPasos');
+    const visorImg = document.getElementById('visorImg');
+    const thumbs = document.getElementById('thumbs');
+    const visorCaption = document.getElementById('visorCaption');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+
+    let currentImages = [];
+    let currentIndex = 0;
+
+    function abrirTutorial(key){
+      const info = DATA[key];
+      if(!info) return;
+      // titulo y video
+      tituloPant.textContent = info.titulo;
+      videoBox.innerHTML = `<iframe src="${info.video}" title="${info.titulo}" allowfullscreen></iframe>`;
+
+      // pasos (texto) y lista de imágenes
+      listaPasos.innerHTML = '';
+      currentImages = [];
+      info.pasos.forEach((p, i) => {
+        // lista de pasos textual
+        const li = document.createElement('li');
+        li.innerHTML = `<div class="paso-num">${i+1}</div><div class="paso-text">${p.texto}</div>`;
+        listaPasos.appendChild(li);
+
+        // preparar imágenes
+        if(p.img){
+          currentImages.push({ src: p.img, alt: p.alt || ('Paso ' + (i+1)) });
+        }
+      });
+
+      // iniciar visor
+      if(currentImages.length){
+        currentIndex = 0;
+        renderVisor();
+      } else {
+        visorImg.src = '';
+        thumbs.innerHTML = '';
+        visorCaption.textContent = 'No hay imágenes disponibles';
+      }
+
+      // mostrar pantalla
+      pantalla.style.display = 'block';
+      pantalla.setAttribute('aria-hidden','false');
+
+      // foco para accesibilidad
+      pantalla.querySelector('.btn-volver').focus();
+    }
+
+    function volver(){
+      pantalla.style.display = 'none';
+      pantalla.setAttribute('aria-hidden','true');
+      // limpiar video para liberar recursos
+      videoBox.innerHTML = '';
+      // volver foco a lista
+      document.getElementById('lista').querySelector('.tutorial-card').focus();
+    }
+
+    // VISOR
+    function renderVisor(){
+      if(!currentImages.length) return;
+      const item = currentImages[currentIndex];
+      // si la imagen no existe en el servidor, el navegador mostrará el alt text; igualmente recomendamos subir las imágenes.
+      visorImg.src = item.src;
+      visorImg.alt = item.alt;
+      visorCaption.textContent = `Paso ${currentIndex+1} de ${currentImages.length}`;
+
+      // thumbnails
+      thumbs.innerHTML = '';
+      currentImages.forEach((it, idx) => {
+        const t = document.createElement('div');
+        t.className = 'thumb' + (idx===currentIndex ? ' activo' : '');
+        t.innerHTML = `<img src="${it.src}" alt="${it.alt}">`;
+        t.addEventListener('click', () => { currentIndex = idx; renderVisor(); });
+        thumbs.appendChild(t);
+      });
+    }
+
+    prevBtn.addEventListener('click', () => {
+      if(currentIndex > 0){ currentIndex--; renderVisor(); }
+    });
+
+    nextBtn.addEventListener('click', () => {
+      if(currentIndex < currentImages.length - 1){ currentIndex++; renderVisor(); }
+    });
+
+    // BUSCADOR dinámico
+    document.getElementById('buscador').addEventListener('input', (e) => {
+      const q = e.target.value.toLowerCase();
+      document.querySelectorAll('.tutorial-card').forEach(card => {
+        const text = card.innerText.toLowerCase();
+        card.style.display = text.includes(q) ? 'flex' : 'none';
+      });
+    });
+
+    // accesibilidad: cerrar con ESC
+    document.addEventListener('keydown', (e) => {
+      if(e.key === 'Escape' && pantalla.style.display === 'block') volver();
+    });
+
+    // Sugerencia: si no tenés las imágenes aún, podés usar capturas de pantalla del teléfono
+    // y guardarlas en las rutas usadas arriba, por ejemplo:
+    // img/tutorials/whatsapp/1_abrir_whatsapp.png
+  </script>
+
+</body>
+</html>
